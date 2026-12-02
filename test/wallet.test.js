@@ -15,9 +15,9 @@ async function start(t, filename = ':memory:') {
   const close = () => server.listening ? new Promise((resolve) => server.close(resolve)) : undefined;
   t.after(close);
   const base = `http://127.0.0.1:${server.address().port}`;
-  async function call(method, path, body, key) {
+  async function call(method, path, body, key, contentType = 'application/json') {
     const headers = {};
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (body !== undefined) headers['Content-Type'] = contentType;
     if (key !== undefined) headers['Idempotency-Key'] = key;
     const response = await fetch(base + path, { method, headers, body: JSON.stringify(body) });
     return { status: response.status, body: await response.json() };
@@ -52,6 +52,16 @@ test('a transfer debits the source and credits the destination', async (t) => {
   assert.equal((await api.transfer(from, to, 40)).status, 200);
   assert.equal(await api.balance(from), 60);
   assert.equal(await api.balance(to), 40);
+});
+
+test('a deposit rejects JSON sent as plain text', async (t) => {
+  const api = await start(t);
+  const id = await api.create();
+  const result = await api.call(
+    'POST', `/accounts/${id}/deposits`, { amountPaise: 100 }, undefined, 'text/plain'
+  );
+  assert.equal(result.status, 400);
+  assert.equal(await api.balance(id), 0);
 });
 
 test('refused transfers leave both balances intact', async (t) => {

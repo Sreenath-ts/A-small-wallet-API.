@@ -31,7 +31,7 @@ The service creates the database tables on startup and reuses them when it opens
 | `POST /accounts/{id}/deposits` | `{"amountPaise": 500}` | `200` with the updated account |
 | `POST /transfers` | `{"fromAccountId": "...", "toAccountId": "...", "amountPaise": 200}` | `200` with updated accounts under `from` and `to` |
 
-An account has an `id` and a `balancePaise`. Deposits and transfers require a positive safe integer for `amountPaise`. Transfers require two distinct account IDs.
+An account has an `id` and a `balancePaise`. Send deposits and transfers with `Content-Type: application/json` and a positive safe integer for `amountPaise`. Transfers require two distinct account IDs.
 
 Errors use the JSON format `{"error": "Insufficient funds"}`.
 

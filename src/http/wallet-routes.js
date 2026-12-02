@@ -31,7 +31,7 @@ function sendWrite(response, { status, response: body }) {
 
 function createWalletRouter(wallet) {
   const router = express.Router({ caseSensitive: true, strict: true });
-  const jsonBody = express.json({ limit: 16384, type: () => true });
+  const jsonBody = express.json({ limit: 16384 });
 
   router.post('/accounts', (req, res) => {
     sendWrite(res, wallet.createAccount(idempotencyKey(req)));
